@@ -1,0 +1,196 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dr Nutrition Academy Preview</title>
+<style>:root{--green:#2E7D4F;--green-d:#1f5a37;--sage:#e8f0ea;--sage2:#f3f7f4;--cream:#faf7f0;--ink:#1d2421;--mute:#5d6862;--line:#dfe6e1;--warn:#b45309;--err:#b42318;--r:16px;--sh:0 6px 24px rgba(30,60,40,.08)}
+*{box-sizing:border-box}
+body.x{margin:0;font:16px/1.65 "Inter",system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:#fff}
+h1,h2,h3{font-family:Georgia,"Source Serif Pro",serif;line-height:1.2;margin:0 0 .5em;color:var(--ink)}
+h1{font-size:clamp(2rem,4.5vw,3.2rem)}h2{font-size:clamp(1.5rem,3vw,2.1rem)}h3{font-size:1.2rem}
+a{color:var(--green)}img{max-width:100%}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}.narrow{max-width:760px}
+.skip{position:absolute;left:-999px}.skip:focus{left:10px;top:10px;background:#fff;padding:8px;z-index:99}
+header.site{position:sticky;top:0;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:20}
+.bar{display:flex;align-items:center;gap:20px;min-height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;font-family:Georgia,serif;font-size:1.25rem}
+.brand img{height:42px}.brand .dot{color:var(--green)}
+nav.main{display:flex;gap:4px;margin-left:auto;align-items:center;flex-wrap:wrap}
+nav.main a{padding:8px 11px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:.95rem}
+nav.main a:hover{background:var(--sage)}
+.menu-btn{display:none;margin-left:auto;background:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:1rem}
+@media(max-width:900px){.menu-btn{display:block}nav.main{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;padding:12px 20px;border-bottom:1px solid var(--line)}nav.main.open{display:flex}}
+.btn{display:inline-block;background:var(--green);color:#fff!important;border:0;border-radius:12px;padding:12px 22px;font-weight:600;text-decoration:none;cursor:pointer;font-size:1rem;transition:.15s}
+.btn:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn.ghost{background:#fff;color:var(--green)!important;border:1.5px solid var(--green)}.btn.ghost:hover{background:var(--sage)}
+.btn.sm{padding:7px 13px;font-size:.9rem;border-radius:9px}.btn.danger{background:var(--err)}
+.hero{background:linear-gradient(135deg,var(--sage2),var(--cream));padding:72px 0}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+@media(max-width:800px){.hero-grid{grid-template-columns:1fr}}
+.hero .lead{font-size:1.15rem;color:var(--mute);max-width:560px}.hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.visual{background:#fff;border-radius:28px;box-shadow:var(--sh);padding:36px;text-align:center;font-size:5rem;border:1px solid var(--line)}
+.visual small{display:block;font-size:.9rem;color:var(--mute);margin-top:8px}
+section.block{padding:64px 0}section.alt{background:var(--sage2)}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--sh)}
+.card.course{display:flex;flex-direction:column;gap:6px;transition:.2s}.card.course:hover{transform:translateY(-3px)}
+.card .ico{font-size:2.2rem}.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:.82rem;color:var(--mute)}
+.pill{background:var(--sage);color:var(--green-d);border-radius:99px;padding:2px 10px;font-size:.8rem;display:inline-block}
+.pill.demo{background:#fef3c7;color:var(--warn)}.pill.bad{background:#fee4e2;color:var(--err)}
+.price{font-weight:700;font-size:1.15rem;margin-top:auto}
+.center{text-align:center}.mute{color:var(--mute)}.sub{color:var(--mute);max-width:640px;margin:0 auto 32px}
+.flash{padding:12px 16px;border-radius:12px;margin:16px 0}.flash.ok{background:#e7f6ec;color:#14532d}.flash.err{background:#fee4e2;color:var(--err)}
+form.stack{display:grid;gap:14px}label{font-weight:600;font-size:.92rem;display:grid;gap:5px}
+input,select,textarea{font:inherit;padding:11px 13px;border:1px solid #c9d3cd;border-radius:10px;width:100%;background:#fff}
+input[type=checkbox],input[type=radio]{width:auto}
+input:focus,select:focus,textarea:focus,.btn:focus-visible,a:focus-visible{outline:3px solid #9bd3b0;outline-offset:1px}
+.authbox{max-width:440px;margin:56px auto}
+footer.site{background:#14221a;color:#cfe0d4;padding:48px 0 24px;margin-top:0}
+footer.site a{color:#cfe0d4;text-decoration:none;display:block;padding:3px 0}footer.site a:hover{color:#fff}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}@media(max-width:700px){.fgrid{grid-template-columns:1fr}}
+.disc{border-top:1px solid #2c4033;margin-top:28px;padding-top:16px;font-size:.85rem;color:#9db3a4}
+.demo-banner{background:#fef3c7;border:1px solid #f5d98a;color:#7a4a05;padding:10px 14px;border-radius:10px;margin-bottom:18px;font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--sage2)}
+.tablewrap{overflow-x:auto}
+.bar-prog{background:var(--sage);border-radius:99px;height:10px;overflow:hidden}.bar-prog>i{display:block;height:100%;background:var(--green)}
+details.acc{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px;background:#fff}details.acc summary{cursor:pointer;font-weight:600}
+.lms{display:grid;grid-template-columns:310px 1fr;min-height:calc(100vh - 68px)}
+@media(max-width:900px){.lms{grid-template-columns:1fr}}
+.side{background:var(--sage2);border-right:1px solid var(--line);padding:20px}
+.side h4{margin:16px 0 6px;font-size:.95rem}.side a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:.9rem}
+.side a:hover,.side a.cur{background:var(--sage)}.side a.cur{font-weight:700}.side .lock{opacity:.5}
+.content{padding:32px 28px;max-width:860px}
+.lessonnav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
+.q{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}.q label{font-weight:400;display:flex;gap:8px;align-items:center}
+.q.ok{border-color:#86d3a1;background:#f1faf4}.q.no{border-color:#f1a9a2;background:#fff6f5}
+.admin-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px}.admin-nav a{padding:7px 12px;background:var(--sage);border-radius:9px;text-decoration:none;font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.stat b{font-size:1.8rem;display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.row2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.card{animation:rise .5s both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
+
+:root{color-scheme:light} html,body{background:#fff;color:#1d2421}
+.pvbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:#14221a;color:#cfe0d4;padding:10px 16px}
+.pvbar p{margin:0 0 8px;font-size:.8rem}.tabs{display:flex;gap:6px;overflow-x:auto}
+.tab{flex:none;border:0;border-radius:99px;padding:7px 13px;background:#2c4033;color:#e8f0ea;font:inherit;font-size:.85rem}.tab.on{background:#fff;color:#14221a;font-weight:700}
+.pv a{pointer-events:none} .pv .lms{min-height:0} .pv .side{border-right:0}
+.pv .menu-btn{display:none}
+</style>
+<div class="pvbar"><p><strong>Static preview</strong> of the built site (demo data, links disabled). Tap a screen.</p><div class="tabs"><button class="tab" data-t="0">Home</button><button class="tab" data-t="1">Courses</button><button class="tab" data-t="2">Course page</button><button class="tab" data-t="3">Enrolled</button><button class="tab" data-t="4">Lesson</button><button class="tab" data-t="5">Quiz</button><button class="tab" data-t="6">Dashboard</button><button class="tab" data-t="7">Admin orders</button></div></div>
+<div class="x" style="font:16px/1.65 system-ui,sans-serif"><section class="pv" id="p0" ><div class="wrap"></div>
+
+<section class="hero"><div class="wrap hero-grid"><div><h1>Evidence-Based Nutrition. Practical Learning. Better Clinical Understanding.</h1>
+<p class="lead">Learn nutrition beyond the textbook through structured, research-based courses designed to help you understand nutrition in different diseases and apply that knowledge in practice.</p>
+<div class="acts"><a class="btn" href="/courses">Explore Courses</a><a class="btn ghost" href="/about">Learn About the Academy</a></div></div>
+<div class="visual" aria-hidden="true">🥗🔬<small>Replace with your hero image</small></div></div></section>
+<section class="block"><div class="wrap"><h2 class="center">Learn Nutrition With Confidence</h2><p class="sub center">Understand why interventions are recommended, what evidence supports them, and how to apply that knowledge to realistic cases.</p>
+<div class="grid"><div class="card"><h3>Research-Based Content</h3><p class="mute">Built on peer-reviewed research and clinical guidelines.</p></div><div class="card"><h3>Practical Learning</h3><p class="mute">Assessment, diet-planning exercises and worksheets.</p></div><div class="card"><h3>Interactive Quizzes</h3><p class="mute">Immediate feedback with explanations.</p></div><div class="card"><h3>Clinical Scenarios</h3><p class="mute">Case studies that mirror real practice.</p></div><div class="card"><h3>Learn at Your Own Pace</h3><p class="mute">Fully online and self-paced.</p></div><div class="card"><h3>Regularly Updated</h3><p class="mute">Content reviewed and refreshed over time.</p></div></div></div></section>
+<section class="block alt"><div class="wrap"><h2 class="center">Featured Courses</h2><p class="sub center">Disease-specific nutrition education for students and professionals.</p>
+<div class="grid"><article class="card course"><div class="ico" aria-hidden="true">🌸</div><h3>Nutrition in PCOS</h3><span class="pill demo">Demo content</span>
+<p class="mute">Understand polycystic ovary syndrome and how nutrition assessment and planning are approached.</p><div class="meta"><span class="pill">Intermediate</span><span>4-8 hours</span><span>Women&#39;s Health</span></div>
+<div class="price">USD 49.00</div><a class="btn sm" href="/courses/pcos">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">🩸</div><h3>Nutrition in Diabetes</h3><span class="pill demo">Demo content</span>
+<p class="mute">A structured course on nutrition care across diabetes types.</p><div class="meta"><span class="pill">Intermediate</span><span>2-5 hours</span><span>Diabetes</span></div>
+<div class="price">USD 59.00</div><a class="btn sm" href="/courses/diabetes">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">🦋</div><h3>Nutrition in Thyroid Disorders</h3><span class="pill demo">Demo content</span>
+<p class="mute">Nutrition considerations in common thyroid conditions.</p><div class="meta"><span class="pill">Intermediate</span><span>2-4 hours</span><span>Endocrine &amp; Metabolic Nutrition</span></div>
+<div class="price">USD 39.00</div><a class="btn sm" href="/courses/thyroid">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">❤️</div><h3>Nutrition in Cardiovascular Disease</h3><span class="pill demo">Demo content</span>
+<p class="mute">Nutrition in the prevention and management of cardiovascular conditions.</p><div class="meta"><span class="pill">Intermediate</span><span>2-4 hours</span><span>Cardiovascular Nutrition</span></div>
+<div class="price">USD 59.00</div><a class="btn sm" href="/courses/cardiovascular">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">⚖️</div><h3>Nutrition in Obesity &amp; Weight Management</h3><span class="pill demo">Demo content</span>
+<p class="mute">Evidence-based, non-judgemental approaches to weight management.</p><div class="meta"><span class="pill">Intermediate</span><span>2-4 hours</span><span>Weight Management</span></div>
+<div class="price">USD 49.00</div><a class="btn sm" href="/courses/obesity">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">🫘</div><h3>Nutrition in Chronic Kidney Disease</h3><span class="pill demo">Demo content</span>
+<p class="mute">Nutrition care across stages of chronic kidney disease.</p><div class="meta"><span class="pill">Intermediate</span><span>2-4 hours</span><span>Renal Nutrition</span></div>
+<div class="price">USD 69.00</div><a class="btn sm" href="/courses/ckd">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">🌿</div><h3>Nutrition in Gastrointestinal Disorders</h3><span class="pill demo">Demo content</span>
+<p class="mute">Dietary approaches in common gastrointestinal conditions.</p><div class="meta"><span class="pill">Intermediate</span><span>2-4 hours</span><span>Gastrointestinal Nutrition</span></div>
+<div class="price">USD 59.00</div><a class="btn sm" href="/courses/gi">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">🧓</div><h3>Nutrition in Sarcopenia &amp; Healthy Ageing</h3><span class="pill demo">Demo content</span>
+<p class="mute">Nutrition for muscle health and healthy ageing.</p><div class="meta"><span class="pill">Intermediate</span><span>2-4 hours</span><span>Healthy Ageing</span></div>
+<div class="price">USD 49.00</div><a class="btn sm" href="/courses/sarcopenia">View Course</a></article></div></div></section>
+</section><section class="pv" id="p1" hidden><div class="wrap"></div>
+<section class="block"><div class="wrap"><h1>Course Library</h1>
+<form class="stack row2" method="get" style="margin-bottom:24px"><input type="search" name="q" value="" placeholder="Search courses" aria-label="Search courses">
+<select name="category" onchange="this.form.submit()" aria-label="Category"><option value="">All categories</option><option >Cardiovascular Nutrition</option><option >Diabetes</option><option >Endocrine &amp; Metabolic Nutrition</option><option >Gastrointestinal Nutrition</option><option >Healthy Ageing</option><option >Renal Nutrition</option><option >Weight Management</option><option >Women&#39;s Health</option></select></form>
+<div class="grid"><article class="card course"><div class="ico" aria-hidden="true">🌸</div><h3>Nutrition in PCOS</h3><span class="pill demo">Demo content</span>
+<p class="mute">Understand polycystic ovary syndrome and how nutrition assessment and planning are approached.</p><div class="meta"><span class="pill">Intermediate</span><span>4-8 hours</span><span>Women&#39;s Health</span></div>
+<div class="price">USD 49.00</div><a class="btn sm" href="/courses/pcos">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">🩸</div><h3>Nutrition in Diabetes</h3><span class="pill demo">Demo content</span>
+<p class="mute">A structured course on nutrition care across diabetes types.</p><div class="meta"><span class="pill">Intermediate</span><span>2-5 hours</span><span>Diabetes</span></div>
+<div class="price">USD 59.00</div><a class="btn sm" href="/courses/diabetes">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">🦋</div><h3>Nutrition in Thyroid Disorders</h3><span class="pill demo">Demo content</span>
+<p class="mute">Nutrition considerations in common thyroid conditions.</p><div class="meta"><span class="pill">Intermediate</span><span>2-4 hours</span><span>Endocrine &amp; Metabolic Nutrition</span></div>
+<div class="price">USD 39.00</div><a class="btn sm" href="/courses/thyroid">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">❤️</div><h3>Nutrition in Cardiovascular Disease</h3><span class="pill demo">Demo content</span>
+<p class="mute">Nutrition in the prevention and management of cardiovascular conditions.</p><div class="meta"><span class="pill">Intermediate</span><span>2-4 hours</span><span>Cardiovascular Nutrition</span></div>
+<div class="price">USD 59.00</div><a class="btn sm" href="/courses/cardiovascular">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">⚖️</div><h3>Nutrition in Obesity &amp; Weight Management</h3><span class="pill demo">Demo content</span>
+<p class="mute">Evidence-based, non-judgemental approaches to weight management.</p><div class="meta"><span class="pill">Intermediate</span><span>2-4 hours</span><span>Weight Management</span></div>
+<div class="price">USD 49.00</div><a class="btn sm" href="/courses/obesity">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">🫘</div><h3>Nutrition in Chronic Kidney Disease</h3><span class="pill demo">Demo content</span>
+<p class="mute">Nutrition care across stages of chronic kidney disease.</p><div class="meta"><span class="pill">Intermediate</span><span>2-4 hours</span><span>Renal Nutrition</span></div>
+<div class="price">USD 69.00</div><a class="btn sm" href="/courses/ckd">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">🌿</div><h3>Nutrition in Gastrointestinal Disorders</h3><span class="pill demo">Demo content</span>
+<p class="mute">Dietary approaches in common gastrointestinal conditions.</p><div class="meta"><span class="pill">Intermediate</span><span>2-4 hours</span><span>Gastrointestinal Nutrition</span></div>
+<div class="price">USD 59.00</div><a class="btn sm" href="/courses/gi">View Course</a></article><article class="card course"><div class="ico" aria-hidden="true">🧓</div><h3>Nutrition in Sarcopenia &amp; Healthy Ageing</h3><span class="pill demo">Demo content</span>
+<p class="mute">Nutrition for muscle health and healthy ageing.</p><div class="meta"><span class="pill">Intermediate</span><span>2-4 hours</span><span>Healthy Ageing</span></div>
+<div class="price">USD 49.00</div><a class="btn sm" href="/courses/sarcopenia">View Course</a></article></div></div></section></section><section class="pv" id="p2" hidden><div class="wrap"></div>
+<section class="hero"><div class="wrap hero-grid"><div><span class="pill">Women&#39;s Health</span> <span class="pill demo">Demo / placeholder content</span><h1>Nutrition in PCOS</h1><p class="lead">Understand polycystic ovary syndrome and how nutrition assessment and planning are approached.</p>
+<div class="meta"><span class="pill">Intermediate</span><span>4-8 hours</span><span>8 modules</span></div></div>
+<div class="card"><div class="ico" style="font-size:3rem">🌸</div><div class="price" style="font-size:1.6rem">USD 49.00</div>
+<a class="btn" href="/checkout/pcos">Enroll Now</a>
+<p class="mute" style="font-size:.85rem">Educational course. Not medical advice.</p></div></div></section>
+<section class="block"><div class="wrap narrow"><h2>About this course</h2><p>[DEMO] Full course description to be written and scientifically reviewed.</p><h2>Learning objectives</h2><ul><li>[DEMO] Objective 1 - to be written</li><li>[DEMO] Objective 2 - to be written</li><li>[DEMO] Objective 3 - to be written</li></ul>
+<h2>Who it's for</h2><p>Nutrition students, graduates, dietitians, nutritionists and healthcare professionals.</p><h2>Instructor</h2><p>[Instructor name - to be provided]</p>
+<h2>Curriculum</h2><details class="acc"><summary>Module 1: Understanding PCOS</summary><ul><li>Understanding PCOS - Lesson 1</li><li>Understanding PCOS - Lesson 2</li><li>📝 Understanding PCOS quiz [DEMO]</li></ul></details><details class="acc"><summary>Module 2: PCOS and Metabolism</summary><ul><li>PCOS and Metabolism - Lesson 1</li><li>PCOS and Metabolism - Lesson 2</li><li>📝 PCOS and Metabolism quiz [DEMO]</li></ul></details><details class="acc"><summary>Module 3: Nutrition Assessment</summary><ul><li>Nutrition Assessment - Lesson 1</li><li>Nutrition Assessment - Lesson 2</li><li>📝 Nutrition Assessment quiz [DEMO]</li></ul></details><details class="acc"><summary>Module 4: Evidence-Based Nutrition Strategies</summary><ul><li>Evidence-Based Nutrition Strategies - Lesson 1</li><li>Evidence-Based Nutrition Strategies - Lesson 2</li><li>📝 Evidence-Based Nutrition Strategies quiz [DEMO]</li></ul></details><details class="acc"><summary>Module 5: Supplements and Current Evidence</summary><ul><li>Supplements and Current Evidence - Lesson 1</li><li>Supplements and Current Evidence - Lesson 2</li><li>📝 Supplements and Current Evidence quiz [DEMO]</li></ul></details><details class="acc"><summary>Module 6: Practical Diet Planning</summary><ul><li>Practical Diet Planning - Lesson 1</li><li>Practical Diet Planning - Lesson 2</li><li>📝 Practical Diet Planning quiz [DEMO]</li></ul></details><details class="acc"><summary>Module 7: Clinical Case Studies</summary><ul><li>Clinical Case Studies - Lesson 1</li><li>Clinical Case Studies - Lesson 2</li><li>📝 Clinical Case Studies quiz [DEMO]</li></ul></details><details class="acc"><summary>Module 8: Final Assessment</summary><ul><li>Final Assessment - Lesson 1</li><li>Final Assessment - Lesson 2</li><li>📝 Final Assessment quiz [DEMO]</li></ul></details>
+<h2>Research &amp; evidence</h2><p>Evidence list pending verification. See the Research &amp; Evidence page.</p>
+<h2>FAQs</h2><details class="acc"><summary>Is this course a qualification?</summary><p>No. It is educational and does not replace a degree or professional qualification.</p></details>
+<p class="mute"><strong>Disclaimer:</strong> This course is educational and does not replace medical diagnosis, individualised care, or advice from a qualified healthcare professional.</p></div></section></section><section class="pv" id="p3" hidden><div class="wrap"></div>
+<section class="block"><div class="wrap narrow">
+<h1>Enrollment Successful!</h1><p class="lead">Welcome to Dr Nutrition Academy.</p>
+<div class="card"><p><strong>Course:</strong> Nutrition in PCOS<br><strong>Account:</strong> student@example.com<br><strong>Order reference:</strong> DRN-42B1AB9FE00C</p></div>
+<p style="margin-top:20px"><a class="btn" href="/learn/pcos">Start Learning</a> <a class="btn ghost" href="/dashboard">Go to My Courses</a></p>
+
+</div></section></section><section class="pv" id="p4" hidden><div class="wrap"></div>
+<div class="lms"><aside class="side" aria-label="Course curriculum"><a href="/dashboard">← My Courses</a><h3 style="margin-top:12px">Nutrition in PCOS</h3>
+<div class="bar-prog"><i style="width:0%"></i></div><small class="mute">0% complete</small>
+<h4>1. Understanding PCOS </h4>
+<a class="cur" href="/learn/pcos/lesson/1">○ Understanding PCOS - Lesson 1</a><a class="" href="/learn/pcos/lesson/2">○ Understanding PCOS - Lesson 2</a>
+<a class="" href="/learn/pcos/quiz/1">📝 Understanding PCOS quiz [DEMO]</a><h4>2. PCOS and Metabolism 🔒</h4>
+<a class="lock">🔒 PCOS and Metabolism - Lesson 1</a><a class="lock">🔒 PCOS and Metabolism - Lesson 2</a>
+<a class="lock">🔒 PCOS and Metabolism quiz [DEMO]</a><h4>3. Nutrition Assessment 🔒</h4>
+<a class="lock">🔒 Nutrition Assessment - Lesson 1</a><a class="lock">🔒 Nutrition Assessment - Lesson 2</a>
+<a class="lock">🔒 Nutrition Assessment quiz [DEMO]</a><h4>4. Evidence-Based Nutrition Strategies 🔒</h4>
+<a class="lock">🔒 Evidence-Based Nutrition Strategies - Lesson 1</a><a class="lock">🔒 Evidence-Based Nutrition Strategies - Lesson 2</a>
+<a class="lock">🔒 Evidence-Based Nutrition Strategies quiz [DEMO]</a><h4>5. Supplements and Current Evidence 🔒</h4>
+<a class="lock">🔒 Supplements and Current Evidence - Lesson 1</a><a class="lock">🔒 Supplements and Current Evidence - Lesson 2</a>
+<a class="lock">🔒 Supplements and Current Evidence quiz [DEMO]</a><h4>6. Practical Diet Planning 🔒</h4>
+<a class="lock">🔒 Practical Diet Planning - Lesson 1</a><a class="lock">🔒 Practical Diet Planning - Lesson 2</a>
+<a class="lock">🔒 Practical Diet Planning quiz [DEMO]</a><h4>7. Clinical Case Studies 🔒</h4>
+<a class="lock">🔒 Clinical Case Studies - Lesson 1</a><a class="lock">🔒 Clinical Case Studies - Lesson 2</a>
+<a class="lock">🔒 Clinical Case Studies quiz [DEMO]</a><h4>8. Final Assessment 🔒</h4>
+<a class="lock">🔒 Final Assessment - Lesson 1</a><a class="lock">🔒 Final Assessment - Lesson 2</a>
+<a class="lock">🔒 Final Assessment quiz [DEMO]</a></aside><article class="content"><p class="mute">Understanding PCOS</p><h1>Understanding PCOS - Lesson 1</h1>
+<div class="demo-banner"><strong>DEMO / PLACEHOLDER CONTENT.</strong> Not scientifically reviewed. Replace with verified, referenced material before publishing.</div><p>Placeholder lesson text for <em>Understanding PCOS</em>. This area supports written content, images, tables, charts, videos, references and worksheets.</p>
+<div class="lessonnav"><span></span>
+<form method="post" action="/learn/pcos/lesson/1/complete"><input type="hidden" name="csrf" value="Ei4bG2bkYuZyfm8gYnKuHMvsldM5kjq9"><input type="hidden" name="next" value="/learn/pcos"><button class="btn">Mark as Complete</button></form>
+<a class="btn ghost" href="/learn/pcos/lesson/2">Next Lesson →</a></div></article></div></section><section class="pv" id="p5" hidden><div class="wrap"></div>
+<div class="lms"><aside class="side" aria-label="Course curriculum"><a href="/dashboard">← My Courses</a><h3 style="margin-top:12px">Nutrition in PCOS</h3>
+<div class="bar-prog"><i style="width:0%"></i></div><small class="mute">0% complete</small>
+<h4>1. Understanding PCOS </h4>
+<a class="" href="/learn/pcos/lesson/1">○ Understanding PCOS - Lesson 1</a><a class="" href="/learn/pcos/lesson/2">○ Understanding PCOS - Lesson 2</a>
+<a class="cur" href="/learn/pcos/quiz/1">📝 Understanding PCOS quiz [DEMO]</a><h4>2. PCOS and Metabolism 🔒</h4>
+<a class="lock">🔒 PCOS and Metabolism - Lesson 1</a><a class="lock">🔒 PCOS and Metabolism - Lesson 2</a>
+<a class="lock">🔒 PCOS and Metabolism quiz [DEMO]</a><h4>3. Nutrition Assessment 🔒</h4>
+<a class="lock">🔒 Nutrition Assessment - Lesson 1</a><a class="lock">🔒 Nutrition Assessment - Lesson 2</a>
+<a class="lock">🔒 Nutrition Assessment quiz [DEMO]</a><h4>4. Evidence-Based Nutrition Strategies 🔒</h4>
+<a class="lock">🔒 Evidence-Based Nutrition Strategies - Lesson 1</a><a class="lock">🔒 Evidence-Based Nutrition Strategies - Lesson 2</a>
+<a class="lock">🔒 Evidence-Based Nutrition Strategies quiz [DEMO]</a><h4>5. Supplements and Current Evidence 🔒</h4>
+<a class="lock">🔒 Supplements and Current Evidence - Lesson 1</a><a class="lock">🔒 Supplements and Current Evidence - Lesson 2</a>
+<a class="lock">🔒 Supplements and Current Evidence quiz [DEMO]</a><h4>6. Practical Diet Planning 🔒</h4>
+<a class="lock">🔒 Practical Diet Planning - Lesson 1</a><a class="lock">🔒 Practical Diet Planning - Lesson 2</a>
+<a class="lock">🔒 Practical Diet Planning quiz [DEMO]</a><h4>7. Clinical Case Studies 🔒</h4>
+<a class="lock">🔒 Clinical Case Studies - Lesson 1</a><a class="lock">🔒 Clinical Case Studies - Lesson 2</a>
+<a class="lock">🔒 Clinical Case Studies quiz [DEMO]</a><h4>8. Final Assessment 🔒</h4>
+<a class="lock">🔒 Final Assessment - Lesson 1</a><a class="lock">🔒 Final Assessment - Lesson 2</a>
+<a class="lock">🔒 Final Assessment quiz [DEMO]</a></aside><article class="content"><h1>Understanding PCOS quiz [DEMO]</h1><p class="mute">Pass mark: 70% · Attempts used: 0</p>
+<form method="post"><input type="hidden" name="csrf" value="Ei4bG2bkYuZyfm8gYnKuHMvsldM5kjq9"><fieldset class="q"><legend><strong>1. DEMO question: how many lessons does a module normally contain in this platform template?</strong> <span class="pill">mcq</span></legend><label><input type="radio" name="q1" value="0"> One or more</label><label><input type="radio" name="q1" value="1"> Exactly zero</label></fieldset><fieldset class="q"><legend><strong>2. DEMO true/false: demo content must be scientifically reviewed before publishing.</strong> <span class="pill">tf</span></legend><label><input type="radio" name="q2" value="0"> True</label><label><input type="radio" name="q2" value="1"> False</label></fieldset><fieldset class="q"><legend><strong>3. DEMO scenario: a learner presents with a case. Which step comes first in the template workflow?</strong> <span class="pill">scenario</span></legend><label><input type="radio" name="q3" value="0"> Nutritional assessment</label><label><input type="radio" name="q3" value="1"> Printing the certificate</label><label><input type="radio" name="q3" value="2"> Skipping to the final quiz</label></fieldset><button class="btn">Submit quiz</button></form>
+</article></div></section><section class="pv" id="p6" hidden><div class="wrap"></div>
+<section class="block"><div class="wrap"><h1>Welcome, Sam Student</h1>
+
+<h2 id="my-courses">My Courses</h2><div class="grid"><div class="card"><div class="ico">🌸</div><h3>Nutrition in PCOS</h3><div class="bar-prog" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><i style="width:0%"></i></div><p class="mute">0% complete</p>
+<a class="btn sm" href="/learn/pcos">Start Course</a></div></div>
+<h2 style="margin-top:40px">Quiz Results</h2><p class="mute">No quiz attempts yet.</p>
+
+<p style="margin-top:40px"><a href="/account">Account Settings</a></p></div></section></section><section class="pv" id="p7" hidden><div class="wrap"></div>
+<section class="block"><div class="wrap"><nav class="admin-nav" aria-label="Admin"><a href="/admin/">Overview</a><a href="/admin/courses">Courses</a><a href="/admin/students">Students</a><a href="/admin/orders">Orders &amp; Payments</a><a href="/admin/enrollments">Enrollments</a><a href="/admin/certificates">Certificates</a><a href="/admin/refs">References</a><a href="/admin/settings">Settings</a><a href="/admin/inbox">Inbox &amp; Emails</a></nav><h1>Orders &amp; Payments</h1><div class="tablewrap"><table><tr><th>Reference</th><th>Student</th><th>Course</th><th>Amount</th><th>Provider</th><th>Payment</th><th>Enrollment</th><th>Date</th><th></th></tr>
+<tr><td>DRN-42B1AB9FE00C</td><td>Sam Student<br><small>student@example.com</small></td><td>Nutrition in PCOS</td><td>USD 49.00</td><td>mock</td><td><span class="pill ">paid</span></td><td>active</td><td>2026-10-04 19:01</td>
+<td></td></tr></table></div></div></section></section></div>
+<script>var T=document.querySelectorAll('.tab'),P=document.querySelectorAll('.pv');function s(i){T.forEach((t,k)=>t.classList.toggle('on',k==i));P.forEach((p,k)=>p.hidden=k!=i);scrollTo(0,0)}
+T.forEach((t,i)=>t.onclick=()=>{s(i);try{history.replaceState(null,'','#'+i)}catch(e){}});s(0);</script>
+</body></html>
