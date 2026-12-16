@@ -160,6 +160,48 @@ service cloud.firestore {
         && data.issuedAt is timestamp;
     }
 
+    function isValidSupportSettings(data) {
+      return data.keys().hasAll(['id', 'whatsappNumber', 'whatsappMessage', 'supportHours', 'liveChatEnabled', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'whatsappNumber', 'whatsappMessage', 'supportHours', 'liveChatEnabled', 'updatedBy', 'updatedAt'])
+        && isValidId(data.id)
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 30
+        && data.whatsappMessage is string && data.whatsappMessage.size() <= 300
+        && data.supportHours is string && data.supportHours.size() <= 120
+        && data.liveChatEnabled is bool
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportThread(data) {
+      return data.keys().hasAll(['id', 'userId', 'userName', 'userEmail', 'topic', 'status', 'lastMessageText', 'lastMessageSenderRole', 'unreadByAdmin', 'unreadByUser', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'userName', 'userEmail', 'userPhone', 'topic', 'status', 'lastMessageText', 'lastMessageSenderRole', 'unreadByAdmin', 'unreadByUser', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120
+        && data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 160
+        && (!('userPhone' in data) || (data.userPhone is string && data.userPhone.size() <= 40))
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120
+        && data.status in ['open', 'resolved']
+        && data.lastMessageText is string && data.lastMessageText.size() <= 500
+        && data.lastMessageSenderRole in ['client', 'admin']
+        && (data.unreadByAdmin is int || data.unreadByAdmin is float) && data.unreadByAdmin >= 0 && data.unreadByAdmin <= 10000
+        && (data.unreadByUser is int || data.unreadByUser is float) && data.unreadByUser >= 0 && data.unreadByUser <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportMessage(data) {
+      return data.keys().hasAll(['id', 'threadId', 'senderId', 'senderName', 'senderRole', 'text', 'createdAt'])
+        && data.keys().hasOnly(['id', 'threadId', 'senderId', 'senderName', 'senderRole', 'text', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.threadId)
+        && isValidId(data.senderId)
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120
+        && data.senderRole in ['client', 'admin']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 2000
+        && data.createdAt is timestamp;
+    }
+
     // 4. Collection Match Blocks
     match /admins/{uid} {
       allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
@@ -365,6 +407,94 @@ service cloud.firestore {
         );
 
       allow update, delete: if isValidId(certificateId) && isAdmin();
+    }
+
+    // Public Support & WhatsApp Settings (Admin-editable, public read)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'support';
+      allow list: if false;
+      allow create, update: if isValidId(settingId)
+        && settingId == 'support'
+        && isAdmin()
+        && isValidSupportSettings(incoming())
+        && incoming().id == settingId
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Real-Time Live Chat Threads & Messages
+    match /supportThreads/{threadId} {
+      allow get: if isValidId(threadId) && isSignedIn() && (isOwner(threadId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isValidId(threadId)
+        && isVerified()
+        && isValidSupportThread(incoming())
+        && incoming().id == threadId
+        && incoming().userId == threadId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(threadId)
+            && incoming().status == 'open'
+            && incoming().lastMessageSenderRole == 'client'
+            && incoming().unreadByUser == 0
+          )
+        );
+
+      allow update: if isValidId(threadId)
+        && isVerified()
+        && isValidSupportThread(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(threadId)
+            && (
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['unreadByUser', 'updatedAt']) &&
+                incoming().unreadByUser == 0
+              ) ||
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['userName', 'userPhone', 'topic', 'status', 'lastMessageText', 'lastMessageSenderRole', 'unreadByAdmin', 'unreadByUser', 'updatedAt']) &&
+                incoming().status == 'open' &&
+                incoming().lastMessageSenderRole == 'client' &&
+                incoming().unreadByUser == 0
+              )
+            )
+          )
+        );
+
+      allow delete: if isValidId(threadId) && isAdmin();
+
+      match /messages/{messageId} {
+        allow get: if isValidId(threadId) && isValidId(messageId) && isSignedIn() && (isOwner(threadId) || isAdmin());
+        allow list: if isValidId(threadId) && isSignedIn() && (isOwner(threadId) || isAdmin());
+
+        allow create: if isValidId(threadId)
+          && isValidId(messageId)
+          && isVerified()
+          && isValidSupportMessage(incoming())
+          && incoming().id == messageId
+          && incoming().threadId == threadId
+          && incoming().senderId == request.auth.uid
+          && incoming().createdAt == request.time
+          && (
+            exists(/databases/$(database)/documents/supportThreads/$(threadId)) ||
+            existsAfter(/databases/$(database)/documents/supportThreads/$(threadId))
+          )
+          && (
+            (isAdmin() && incoming().senderRole == 'admin') ||
+            (isOwner(threadId) && incoming().senderRole == 'client')
+          );
+
+        allow update, delete: if isValidId(threadId) && isValidId(messageId) && isAdmin();
+      }
     }
   }
 }

@@ -156,6 +156,45 @@ export interface Certificate {
   issuedAt?: unknown;
 }
 
+export interface SupportSettings {
+  id: string;
+  whatsappNumber: string;
+  whatsappMessage: string;
+  supportHours: string;
+  liveChatEnabled: boolean;
+  updatedBy: string;
+  updatedAt?: unknown;
+}
+
+export type SupportThreadStatus = 'open' | 'resolved';
+export type ChatSenderRole = 'client' | 'admin';
+
+export interface SupportThread {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  userPhone?: string;
+  topic: string;
+  status: SupportThreadStatus;
+  lastMessageText: string;
+  lastMessageSenderRole: ChatSenderRole;
+  unreadByAdmin: number;
+  unreadByUser: number;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface SupportMessage {
+  id: string;
+  threadId: string;
+  senderId: string;
+  senderName: string;
+  senderRole: ChatSenderRole;
+  text: string;
+  createdAt?: unknown;
+}
+
 // Validation limits synchronized verbatim with firebase-blueprint.json
 export const SCHEMA_LIMITS = {
   ID_PATTERN: /^[a-zA-Z0-9_-]+$/,
@@ -179,4 +218,10 @@ export const SCHEMA_LIMITS = {
   PAYMENT_NOTES_MAX: 500,
   OBJECTIVES_MAX_ITEMS: 10,
   MODULES_MAX_ITEMS: 12,
+  WHATSAPP_NUMBER_MAX: 30,
+  WHATSAPP_MESSAGE_MAX: 300,
+  SUPPORT_HOURS_MAX: 120,
+  CHAT_TOPIC_MAX: 120,
+  CHAT_PREVIEW_MAX: 500,
+  CHAT_TEXT_MAX: 2000,
 } as const;

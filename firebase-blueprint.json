@@ -135,6 +135,57 @@
         "issuedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "certificateCode", "userId", "userName", "courseId", "courseTitle", "duration", "scorePercent", "issuedAt"]
+    },
+    "SupportSettings": {
+      "title": "SupportSettings",
+      "description": "Public academy support configuration including WhatsApp number, default greeting, and support hours.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "whatsappMessage": { "type": "string", "maxLength": 300 },
+        "supportHours": { "type": "string", "maxLength": 120 },
+        "liveChatEnabled": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "whatsappNumber", "whatsappMessage", "supportHours", "liveChatEnabled", "updatedBy", "updatedAt"]
+    },
+    "SupportThread": {
+      "title": "SupportThread",
+      "description": "Real-time live chat conversation thread between a website client and Dr Nutrition administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "userPhone": { "type": "string", "maxLength": 40 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "lastMessageText": { "type": "string", "maxLength": 500 },
+        "lastMessageSenderRole": { "type": "string", "enum": ["client", "admin"] },
+        "unreadByAdmin": { "type": "number" },
+        "unreadByUser": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userName", "userEmail", "topic", "status", "lastMessageText", "lastMessageSenderRole", "unreadByAdmin", "unreadByUser", "createdAt", "updatedAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Individual chat message inside a live support thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "threadId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "senderRole": { "type": "string", "enum": ["client", "admin"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "threadId", "senderId", "senderName", "senderRole", "text", "createdAt"]
     }
   },
   "firestore": {
@@ -165,6 +216,18 @@
     "/certificates/{certificateId}": {
       "schema": { "$ref": "#/entities/Certificate" },
       "description": "Verifiable certificates of completion"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SupportSettings" },
+      "description": "Public academy support & WhatsApp settings"
+    },
+    "/supportThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/SupportThread" },
+      "description": "Live chat conversations per client"
+    },
+    "/supportThreads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Real-time messages within a live chat thread"
     }
   }
 }

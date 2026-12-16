@@ -13,11 +13,13 @@ import {
   HeartPulse,
   Mail,
 } from 'lucide-react';
-import type { AppView, Course } from '../types';
+import type { AppView, Course, SupportSettings } from '../types';
+import { formatWhatsAppUrl } from '../lib/academyService';
 import { LOGO_URL } from './Navbar';
 
 interface LandingViewProps {
   courses: Course[];
+  supportSettings?: SupportSettings;
   onNavigate: (view: AppView) => void;
   onSelectCourse: (course: Course) => void;
 }
@@ -110,7 +112,7 @@ const ACADEMY_FAQS = [
   },
 ];
 
-export function LandingView({ courses, onNavigate, onSelectCourse }: LandingViewProps) {
+export function LandingView({ courses, supportSettings, onNavigate, onSelectCourse }: LandingViewProps) {
   const [activeProcessStep, setActiveProcessStep] = useState(0);
   const [activePresetIdx, setActivePresetIdx] = useState(0);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
@@ -118,6 +120,9 @@ export function LandingView({ courses, onNavigate, onSelectCourse }: LandingView
   const featured = courses.filter((c) => c.featured).slice(0, 6);
   const foundationCourse = courses.find((c) => c.id === 'intro-to-nutrition-cpd') || courses[0];
   const activePreset = HERO_PRESETS[activePresetIdx];
+  const whatsappUrl = supportSettings
+    ? formatWhatsAppUrl(supportSettings.whatsappNumber, supportSettings.whatsappMessage)
+    : null;
 
   return (
     <div className="bg-[#FAFDFB]">
@@ -659,6 +664,19 @@ export function LandingView({ courses, onNavigate, onSelectCourse }: LandingView
                 @drnutrition24
               </a>
             </div>
+            {whatsappUrl && (
+              <div>
+                WhatsApp:{' '}
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#9EE2B5] hover:text-white underline underline-offset-2"
+                >
+                  Chat on WhatsApp ({supportSettings?.whatsappNumber})
+                </a>
+              </div>
+            )}
             <p className="text-[11px] text-[#84A390] pt-2">
               Educational use only. Does not constitute medical advice, diagnosis, or individualised medical nutrition
               therapy.

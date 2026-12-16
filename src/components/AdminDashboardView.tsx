@@ -6,6 +6,8 @@ import {
   CreditCard,
   Database,
   LayoutDashboard,
+  MessageSquare,
+  PhoneCall,
   Plus,
   Search,
   Send,
@@ -22,6 +24,8 @@ import type {
   Payment,
   PaymentMethod,
   PaymentStatus,
+  SupportSettings,
+  SupportThread,
   UserProfile,
 } from '../types';
 import {
@@ -33,23 +37,27 @@ import {
   fetchAllEnrollmentsAdmin,
   fetchAllPaymentsAdmin,
   fetchAllUsersAdmin,
+  formatWhatsAppUrl,
   seedDefaultCatalog,
   sendNotificationToUser,
   setClientAdminRole,
+  subscribeAllSupportThreadsAdmin,
   updatePaymentStatusAdmin,
   updateUserAdmin,
   upsertCourse,
 } from '../lib/academyService';
 import { DEFAULT_COURSES } from '../data/defaultCourses';
+import { AdminLiveChatPanel } from './AdminLiveChatPanel';
 
 interface AdminDashboardViewProps {
   adminUser: UserProfile;
+  supportSettings: SupportSettings;
   onCoursesMutated: () => Promise<void>;
 }
 
-type AdminSection = 'overview' | 'courses' | 'clients' | 'payments' | 'notifications';
+type AdminSection = 'overview' | 'courses' | 'clients' | 'payments' | 'notifications' | 'chat';
 
-export function AdminDashboardView({ adminUser, onCoursesMutated }: AdminDashboardViewProps) {
+export function AdminDashboardView({ adminUser, supportSettings, onCoursesMutated }: AdminDashboardViewProps) {
   const [section, setSection] = useState<AdminSection>('overview');
   const [loading, setLoading] = useState(true);
   const [statusBanner, setStatusBanner] = useState('');
@@ -58,6 +66,8 @@ export function AdminDashboardView({ adminUser, onCoursesMutated }: AdminDashboa
   const [clients, setClients] = useState<UserProfile[]>([]);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
+  const [threads, setThreads] = useState<SupportThread[]>([]);
+  const [selectedChatThreadId, setSelectedChatThreadId] = useState<string | null>(null);
 
   // Course Editor State
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
@@ -106,6 +116,13 @@ export function AdminDashboardView({ adminUser, onCoursesMutated }: AdminDashboa
     loadAdminData();
   }, []);
 
+  useEffect(() => {
+    const unsub = subscribeAllSupportThreadsAdmin((items) => {
+      setThreads(items);
+    });
+    return () => unsub();
+  }, []);
+
   const totalRevenue = useMemo(
     () => payments.filter((p) => p.status === 'paid').reduce((sum, p) => sum + Number(p.amount || 0), 0),
     [payments]
@@ -114,6 +131,11 @@ export function AdminDashboardView({ adminUser, onCoursesMutated }: AdminDashboa
   const pendingPaymentsCount = useMemo(
     () => payments.filter((p) => p.status === 'pending').length,
     [payments]
+  );
+
+  const unreadChatCount = useMemo(
+    () => threads.reduce((sum, t) => sum + (t.unreadByAdmin || 0), 0),
+    [threads]
   );
 
   const filteredClients = useMemo(() => {
@@ -336,11 +358,12 @@ export function AdminDashboardView({ adminUser, onCoursesMutated }: AdminDashboa
 
         <nav className="space-y-1" aria-label="Admin Navigation">
           {[
-            { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-            { id: 'courses', label: `Courses (${courses.length})`, icon: BookOpen },
-            { id: 'clients', label: `Clients (${clients.length})`, icon: Users },
-            { id: 'payments', label: `Payments (${payments.length})`, icon: CreditCard },
-            { id: 'notifications', label: 'Notifications', icon: Bell },
+            { id: 'overview', label: 'Overview', icon: LayoutDashboard, badge: 0 },
+            { id: 'chat', label: `Live Chat (${threads.length})`, icon: MessageSquare, badge: unreadChatCount },
+            { id: 'courses', label: `Courses (${courses.length})`, icon: BookOpen, badge: 0 },
+            { id: 'clients', label: `Clients (${clients.length})`, icon: Users, badge: 0 },
+            { id: 'payments', label: `Payments (${payments.length})`, icon: CreditCard, badge: pendingPaymentsCount },
+            { id: 'notifications', label: 'Notifications', icon: Bell, badge: 0 },
           ].map((item) => {
             const Icon = item.icon;
             const active = section === item.id;
@@ -349,14 +372,25 @@ export function AdminDashboardView({ adminUser, onCoursesMutated }: AdminDashboa
                 key={item.id}
                 type="button"
                 onClick={() => setSection(item.id as AdminSection)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#2E7D4F] text-white'
                     : 'text-[#52635A] hover:bg-[#F2F8F4] hover:text-[#15201B]'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex items-center gap-2.5 truncate">
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {item.badge > 0 && (
+                  <span
+                    className={`font-mono tabular-nums text-[10px] px-1.5 py-0.5 rounded font-bold shrink-0 ${
+                      active ? 'bg-white text-[#1F5A37]' : 'bg-[#ECF6EF] text-[#1F5A37]'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -428,6 +462,28 @@ export function AdminDashboardView({ adminUser, onCoursesMutated }: AdminDashboa
                       {pendingPaymentsCount}
                     </div>
                   </div>
+                </div>
+
+                {/* Live Chat & WhatsApp Quick Status Strip */}
+                <div className="bg-[#ECF6EF] border border-[#BBD4C3] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <div className="text-xs font-semibold text-[#1F5A37]">Live Support Desk</div>
+                    <div className="text-sm font-semibold text-[#15201B] mt-0.5">
+                      {unreadChatCount > 0
+                        ? `${unreadChatCount} unread client chat message${unreadChatCount > 1 ? 's' : ''} waiting`
+                        : `${threads.length} live chat conversation${threads.length === 1 ? '' : 's'} · ${
+                            supportSettings.whatsappNumber ? `WhatsApp: ${supportSettings.whatsappNumber}` : 'Add WhatsApp number in Live Chat'
+                          }`}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSection('chat')}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#2E7D4F] text-white text-xs font-semibold rounded-xl hover:bg-[#1F5A37] cursor-pointer"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>Open Live Chat Desk</span>
+                  </button>
                 </div>
 
                 <div className="grid lg:grid-cols-2 gap-6">
@@ -1127,7 +1183,7 @@ export function AdminDashboardView({ adminUser, onCoursesMutated }: AdminDashboa
                       </div>
                     ) : (
                       <div className="space-y-4">
-                        <div className="flex items-start justify-between border-b border-[#ECF2EE] pb-3">
+                        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#ECF2EE] pb-3">
                           <div>
                             <h3 className="font-display text-lg font-semibold text-[#15201B]">
                               {selectedClient.displayName}
@@ -1137,17 +1193,41 @@ export function AdminDashboardView({ adminUser, onCoursesMutated }: AdminDashboa
                               <p className="text-xs font-mono text-[#52635A] mt-0.5">{selectedClient.phone}</p>
                             )}
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSection('notifications');
-                              setNotifTargetUid(selectedClient.uid);
-                            }}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#2E7D4F] text-white text-xs font-semibold rounded-lg hover:bg-[#1F5A37] cursor-pointer"
-                          >
-                            <Bell className="w-3.5 h-3.5" />
-                            <span>Send Alert</span>
-                          </button>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {formatWhatsAppUrl(selectedClient.phone || '', `Hello ${selectedClient.displayName}, this is Dr Nutrition Academy.`) && (
+                              <a
+                                href={formatWhatsAppUrl(selectedClient.phone || '', `Hello ${selectedClient.displayName}, this is Dr Nutrition Academy.`) || '#'}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#1F7A4C] text-white text-xs font-semibold rounded-lg hover:bg-[#165C39]"
+                              >
+                                <PhoneCall className="w-3.5 h-3.5" />
+                                <span>WhatsApp</span>
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedChatThreadId(selectedClient.uid);
+                                setSection('chat');
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#ECF6EF] text-[#1F5A37] text-xs font-semibold rounded-lg hover:bg-[#DCEFE2] cursor-pointer"
+                            >
+                              <MessageSquare className="w-3.5 h-3.5" />
+                              <span>Live Chat</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSection('notifications');
+                                setNotifTargetUid(selectedClient.uid);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#2E7D4F] text-white text-xs font-semibold rounded-lg hover:bg-[#1F5A37] cursor-pointer"
+                            >
+                              <Bell className="w-3.5 h-3.5" />
+                              <span>Alert</span>
+                            </button>
+                          </div>
                         </div>
 
                         {selectedClient.goals && (
@@ -1547,6 +1627,23 @@ export function AdminDashboardView({ adminUser, onCoursesMutated }: AdminDashboa
                   </button>
                 </form>
               </div>
+            )}
+
+            {/* SECTION 6: LIVE CHAT & WHATSAPP DESK */}
+            {section === 'chat' && (
+              <AdminLiveChatPanel
+                adminUser={adminUser}
+                threads={threads}
+                clients={clients}
+                supportSettings={supportSettings}
+                initialThreadId={selectedChatThreadId}
+                onStatusBanner={(msg) => setStatusBanner(msg)}
+                onInspectClient={(client) => {
+                  setSelectedClient(client);
+                  setClientNotesDraft(client.adminNotes || '');
+                  setSection('clients');
+                }}
+              />
             )}
           </>
         )}

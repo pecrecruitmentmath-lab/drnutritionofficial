@@ -4,6 +4,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  increment,
   limit,
   onSnapshot,
   orderBy,
@@ -20,6 +21,7 @@ import { db, handleFirestoreError, isBootstrappedAdmin, OperationType } from './
 import {
   SCHEMA_LIMITS,
   type Certificate,
+  type ChatSenderRole,
   type Course,
   type CourseModule,
   type Enrollment,
@@ -29,6 +31,10 @@ import {
   type PaymentMethod,
   type PaymentStatus,
   type ProfileNotification,
+  type SupportMessage,
+  type SupportSettings,
+  type SupportThread,
+  type SupportThreadStatus,
   type UserProfile,
 } from '../types';
 
@@ -780,5 +786,224 @@ export async function verifyCertificateByCode(code: string): Promise<Certificate
     return snap.exists() ? (snap.data() as Certificate) : null;
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
+export const DEFAULT_SUPPORT_SETTINGS: SupportSettings = {
+  id: 'support',
+  whatsappNumber: '',
+  whatsappMessage: 'Hello Dr Nutrition Academy, I would like to inquire about your clinical nutrition courses.',
+  supportHours: 'Mon–Sat · 9:00 AM – 8:00 PM',
+  liveChatEnabled: true,
+  updatedBy: 'drnutrition24@gmail.com',
+};
+
+export function formatWhatsAppUrl(rawNumber: string, text?: string): string | null {
+  const digits = (rawNumber || '').replace(/[^0-9]/g, '');
+  if (digits.length < 7) return null;
+  const encoded = text ? `?text=${encodeURIComponent(text)}` : '';
+  return `https://wa.me/${digits}${encoded}`;
+}
+
+export function subscribeSupportSettings(onData: (settings: SupportSettings) => void): Unsubscribe {
+  const path = 'settings/support';
+  return onSnapshot(
+    doc(db, 'settings', 'support'),
+    (snap) => {
+      if (snap.exists()) {
+        onData(snap.data() as SupportSettings);
+      } else {
+        onData(DEFAULT_SUPPORT_SETTINGS);
+      }
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.GET, path);
+    }
+  );
+}
+
+export async function saveSupportSettings(
+  settings: Pick<SupportSettings, 'whatsappNumber' | 'whatsappMessage' | 'supportHours' | 'liveChatEnabled'>,
+  adminEmail: string
+): Promise<void> {
+  const path = 'settings/support';
+  try {
+    await setDoc(doc(db, 'settings', 'support'), {
+      id: 'support',
+      whatsappNumber: clampStr(settings.whatsappNumber, SCHEMA_LIMITS.WHATSAPP_NUMBER_MAX),
+      whatsappMessage: clampStr(settings.whatsappMessage || DEFAULT_SUPPORT_SETTINGS.whatsappMessage, SCHEMA_LIMITS.WHATSAPP_MESSAGE_MAX),
+      supportHours: clampStr(settings.supportHours || DEFAULT_SUPPORT_SETTINGS.supportHours, SCHEMA_LIMITS.SUPPORT_HOURS_MAX),
+      liveChatEnabled: Boolean(settings.liveChatEnabled),
+      updatedBy: clampStr(adminEmail || 'drnutrition24@gmail.com', SCHEMA_LIMITS.EMAIL_MAX),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export function subscribeMySupportThread(
+  uid: string,
+  onData: (thread: SupportThread | null) => void
+): Unsubscribe {
+  const safeUid = sanitizeId(uid);
+  const path = `supportThreads/${safeUid}`;
+  return onSnapshot(
+    doc(db, 'supportThreads', safeUid),
+    (snap) => {
+      onData(snap.exists() ? (snap.data() as SupportThread) : null);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.GET, path);
+    }
+  );
+}
+
+export function subscribeAllSupportThreadsAdmin(
+  onData: (threads: SupportThread[]) => void
+): Unsubscribe {
+  const path = 'supportThreads';
+  const q = query(collection(db, path), orderBy('updatedAt', 'desc'), limit(60));
+  return onSnapshot(
+    q,
+    (snap) => {
+      onData(snap.docs.map((d) => d.data() as SupportThread));
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  );
+}
+
+export function subscribeThreadMessages(
+  threadId: string,
+  onData: (messages: SupportMessage[]) => void
+): Unsubscribe {
+  const safeId = sanitizeId(threadId);
+  const path = `supportThreads/${safeId}/messages`;
+  const q = query(collection(db, 'supportThreads', safeId, 'messages'), orderBy('createdAt', 'asc'), limit(120));
+  return onSnapshot(
+    q,
+    (snap) => {
+      onData(snap.docs.map((d) => d.data() as SupportMessage));
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  );
+}
+
+export async function sendLiveChatMessage(params: {
+  threadOwner: Pick<UserProfile, 'uid' | 'displayName' | 'email' | 'phone'>;
+  senderId: string;
+  senderName: string;
+  senderRole: ChatSenderRole;
+  text: string;
+  topic?: string;
+}): Promise<void> {
+  const threadId = sanitizeId(params.threadOwner.uid);
+  const cleanText = clampStr(params.text, SCHEMA_LIMITS.CHAT_TEXT_MAX);
+  if (!cleanText) return;
+
+  const msgId = sanitizeId(`msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
+  const threadRef = doc(db, 'supportThreads', threadId);
+  const msgRef = doc(db, 'supportThreads', threadId, 'messages', msgId);
+  const path = `supportThreads/${threadId}/messages/${msgId}`;
+
+  try {
+    const existingSnap = await getDoc(threadRef);
+    const batch = writeBatch(db);
+    const preview = clampStr(cleanText, SCHEMA_LIMITS.CHAT_PREVIEW_MAX);
+    const cleanTopic = clampStr(params.topic || 'General Nutrition & Course Support', SCHEMA_LIMITS.CHAT_TOPIC_MAX);
+
+    if (!existingSnap.exists()) {
+      batch.set(threadRef, {
+        id: threadId,
+        userId: threadId,
+        userName: clampStr(params.threadOwner.displayName || 'Learner', SCHEMA_LIMITS.DISPLAY_NAME_MAX),
+        userEmail: clampStr(params.threadOwner.email || '', SCHEMA_LIMITS.EMAIL_MAX),
+        userPhone: clampStr(params.threadOwner.phone || '', SCHEMA_LIMITS.PHONE_MAX),
+        topic: cleanTopic,
+        status: 'open',
+        lastMessageText: preview,
+        lastMessageSenderRole: params.senderRole,
+        unreadByAdmin: params.senderRole === 'client' ? 1 : 0,
+        unreadByUser: params.senderRole === 'admin' ? 1 : 0,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else if (params.senderRole === 'client') {
+      batch.update(threadRef, {
+        userName: clampStr(params.threadOwner.displayName || 'Learner', SCHEMA_LIMITS.DISPLAY_NAME_MAX),
+        userPhone: clampStr(params.threadOwner.phone || '', SCHEMA_LIMITS.PHONE_MAX),
+        topic: cleanTopic,
+        status: 'open',
+        lastMessageText: preview,
+        lastMessageSenderRole: 'client',
+        unreadByAdmin: increment(1),
+        unreadByUser: 0,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      batch.update(threadRef, {
+        status: 'open',
+        lastMessageText: preview,
+        lastMessageSenderRole: 'admin',
+        unreadByAdmin: 0,
+        unreadByUser: increment(1),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    batch.set(msgRef, {
+      id: msgId,
+      threadId,
+      senderId: sanitizeId(params.senderId),
+      senderName: clampStr(params.senderName || 'Dr Nutrition Team', SCHEMA_LIMITS.DISPLAY_NAME_MAX),
+      senderRole: params.senderRole,
+      text: cleanText,
+      createdAt: serverTimestamp(),
+    });
+
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function markSupportThreadRead(threadId: string, readerRole: ChatSenderRole): Promise<void> {
+  const safeId = sanitizeId(threadId);
+  const path = `supportThreads/${safeId}`;
+  try {
+    if (readerRole === 'admin') {
+      await updateDoc(doc(db, 'supportThreads', safeId), {
+        unreadByAdmin: 0,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(doc(db, 'supportThreads', safeId), {
+        unreadByUser: 0,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function updateSupportThreadStatus(
+  threadId: string,
+  status: SupportThreadStatus
+): Promise<void> {
+  const safeId = sanitizeId(threadId);
+  const path = `supportThreads/${safeId}`;
+  try {
+    await updateDoc(doc(db, 'supportThreads', safeId), {
+      status,
+      unreadByAdmin: 0,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }

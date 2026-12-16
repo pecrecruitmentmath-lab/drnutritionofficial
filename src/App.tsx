@@ -16,6 +16,7 @@ import { CourseDetailModal } from './components/CourseDetailModal';
 import { CoursePlayerView } from './components/CoursePlayerView';
 import { ClientPortalView } from './components/ClientPortalView';
 import { AdminDashboardView } from './components/AdminDashboardView';
+import { LiveChatWidget } from './components/LiveChatWidget';
 import { DEFAULT_COURSES } from './data/defaultCourses';
 import {
   auth,
@@ -25,6 +26,7 @@ import {
 } from './lib/firebase';
 import {
   checkIsAdminRecord,
+  DEFAULT_SUPPORT_SETTINGS,
   enrollInCourse,
   ensureUserProfile,
   fetchMyEnrollments,
@@ -34,6 +36,7 @@ import {
   markNotificationRead,
   seedDefaultCatalog,
   subscribeNotifications,
+  subscribeSupportSettings,
   updateEnrollmentProgress,
   updateMyProfile,
   verifyCertificateByCode,
@@ -46,6 +49,7 @@ import type {
   Payment,
   PaymentMethod,
   ProfileNotification,
+  SupportSettings,
   UserProfile,
 } from './types';
 
@@ -77,6 +81,7 @@ function AcademyApp() {
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [learningCourse, setLearningCourse] = useState<Course | null>(null);
   const [hasAdminDoc, setHasAdminDoc] = useState(false);
+  const [supportSettings, setSupportSettings] = useState<SupportSettings>(DEFAULT_SUPPORT_SETTINGS);
   const [toast, setToast] = useState<{ type: 'info' | 'error'; text: string } | null>(null);
 
   const isAdmin = useMemo(
@@ -118,9 +123,13 @@ function AcademyApp() {
     }
   }, []);
 
-  // Load published catalog on mount
+  // Load published catalog & public support settings on mount
   useEffect(() => {
     loadCourses();
+    const unsubSettings = subscribeSupportSettings((next) => {
+      setSupportSettings(next);
+    });
+    return () => unsubSettings();
   }, [loadCourses]);
 
   // Auth state gate
@@ -391,6 +400,7 @@ function AcademyApp() {
       {activeView === 'home' && (
         <LandingView
           courses={courses}
+          supportSettings={supportSettings}
           onNavigate={setActiveView}
           onSelectCourse={(course) => setSelectedCourse(course)}
         />
@@ -460,6 +470,7 @@ function AcademyApp() {
           {isAdmin && userProfile ? (
             <AdminDashboardView
               adminUser={userProfile}
+              supportSettings={supportSettings}
               onCoursesMutated={handleAdminMutated}
             />
           ) : (
@@ -495,6 +506,15 @@ function AcademyApp() {
           onSignIn={handleSignIn}
           onEnroll={handleEnroll}
           onStartCourse={handleStartCourse}
+        />
+      )}
+
+      {activeView !== 'admin' && (
+        <LiveChatWidget
+          userProfile={userProfile}
+          supportSettings={supportSettings}
+          isAdmin={isAdmin}
+          onSignIn={handleSignIn}
         />
       )}
     </div>
